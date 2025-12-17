@@ -1,0 +1,16 @@
+/**
+ * 面板入口文件
+ */
+export declare const template = "\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n    <meta charset=\"UTF-8\">\n    <style>\n        body {\n            margin: 0;\n            padding: 20px;\n            font-family: 'Microsoft YaHei', Arial, sans-serif;\n            background-color: #2b2b2b;\n            color: #cccccc;\n        }\n        .container {\n            max-width: 100%;\n        }\n        h2 {\n            color: #4fc3f7;\n            margin-top: 0;\n            font-size: 18px;\n            border-bottom: 2px solid #4fc3f7;\n            padding-bottom: 10px;\n        }\n        .input-group {\n            margin-bottom: 20px;\n        }\n        label {\n            display: block;\n            margin-bottom: 5px;\n            color: #aaaaaa;\n            font-size: 14px;\n        }\n        input[type=\"text\"] {\n            width: 100%;\n            padding: 8px 12px;\n            background-color: #3c3c3c;\n            border: 1px solid #555555;\n            color: #ffffff;\n            border-radius: 4px;\n            font-size: 14px;\n            box-sizing: border-box;\n        }\n        input[type=\"text\"]:focus {\n            outline: none;\n            border-color: #4fc3f7;\n        }\n        .button-group {\n            margin-bottom: 20px;\n            display: flex;\n            gap: 10px;\n        }\n        button {\n            padding: 10px 20px;\n            background-color: #4fc3f7;\n            color: #ffffff;\n            border: none;\n            border-radius: 4px;\n            cursor: pointer;\n            font-size: 14px;\n            transition: background-color 0.3s;\n        }\n        button:hover {\n            background-color: #3aa8d4;\n        }\n        button:disabled {\n            background-color: #555555;\n            cursor: not-allowed;\n        }\n        .results {\n            margin-top: 20px;\n            background-color: #1e1e1e;\n            border: 1px solid #555555;\n            border-radius: 4px;\n            padding: 15px;\n            max-height: 500px;\n            overflow-y: auto;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h2>\uD83D\uDD0D \u8D44\u6E90\u5F15\u7528\u67E5\u627E\u5668</h2>\n        \n        <div class=\"input-group\">\n            <label for=\"assetUuid\">\u8D44\u6E90 UUID</label>\n            <input type=\"text\" id=\"assetUuid\" placeholder=\"\u4F8B\u5982: a1b2c3d4-e5f6-7890-abcd-ef1234567890\">\n        </div>\n\n        <div class=\"button-group\">\n            <ui-button id=\"findBtn\">\u67E5\u627E\u5F15\u7528</ui-button>\n            <ui-button id=\"clearBtn\">\u6E05\u7A7A\u7ED3\u679C</ui-button>\n            <ui-button id=\"findSelectedBtn\">\u67E5\u627E\u5DF2\u9009\u8D44\u6E90</ui-button>\n        </div>\n\n        <div id=\"resultsContainer\" class=\"results\" style=\"display: none;\">\n            <div id=\"results\"></div>\n        </div>\n    </div>\n</body>\n</html>\n";
+export declare const style = "";
+export declare const $: {
+    findBtn: string;
+    clearBtn: string;
+    findSelectedBtn: string;
+    assetUuid: string;
+    resultsContainer: string;
+    results: string;
+};
+export declare function ready(this: any): void;
+export declare function close(): void;
+//# sourceMappingURL=index.d.ts.map

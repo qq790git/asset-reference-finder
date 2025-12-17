@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资源引用查找器</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #2b2b2b;
+            color: #cccccc;
+        }
+
+        .container {
+            max-width: 100%;
+        }
+
+        h2 {
+            color: #4fc3f7;
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 2px solid #4fc3f7;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaaaaa;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            background-color: #3c3c3c;
+            border: 1px solid #555555;
+            color: #ffffff;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4fc3f7;
+        }
+
+        .button-group {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #4fc3f7;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #3aa8d4;
+        }
+
+        button:disabled {
+            background-color: #555555;
+            cursor: not-allowed;
+        }
+
+        .results {
+            margin-top: 20px;
+            background-color: #1e1e1e;
+            border: 1px solid #555555;
+            border-radius: 4px;
+            padding: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #2b2b2b;
+            border-left: 3px solid #4fc3f7;
+            border-radius: 2px;
+        }
+
+        .result-item .file {
+            color: #81c784;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .result-item .line {
+            color: #ffd54f;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .result-item .content {
+            color: #e0e0e0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            background-color: #1e1e1e;
+            padding: 5px;
+            border-radius: 2px;
+        }
+
+        .tip {
+            background-color: #3a3a3a;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #aaaaaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🔍 资源引用查找器</h2>
+        
+        <div class="tip">
+            💡 在资产管理器中右键点击资源，选择"查找引用"即可使用此工具
+        </div>
+
+        <div class="input-group">
+            <label for="assetUuid">资源 UUID (或在资产管理器中右键选择资源)</label>
+            <input type="text" id="assetUuid" placeholder="例如: a1b2c3d4-e5f6-7890-abcd-ef1234567890">
+        </div>
+
+        <div class="button-group">
+            <button id="findBtn">查找引用</button>
+            <button id="clearBtn">清空结果</button>
+            <button id="findSelectedBtn">查找已选资源</button>
+        </div>
+
+        <div id="resultsContainer" class="results" style="display: none;">
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        console.log('[面板] 开始加载 JavaScript...');
+        
+        // 初始化函数
+        function initPanel() {
+            console.log('[面板] 开始初始化面板...');
+            
+            const findBtn = document.getElementById('findBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const findSelectedBtn = document.getElementById('findSelectedBtn');
+            const assetUuidInput = document.getElementById('assetUuid');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsDiv = document.getElementById('results');
+            
+            console.log('[面板] 获取到的元素:', {
+                findBtn: findBtn ? 'OK' : 'NULL',
+                clearBtn: clearBtn ? 'OK' : 'NULL',
+                findSelectedBtn: findSelectedBtn ? 'OK' : 'NULL',
+                assetUuidInput: assetUuidInput ? 'OK' : 'NULL',
+                resultsContainer: resultsContainer ? 'OK' : 'NULL',
+                resultsDiv: resultsDiv ? 'OK' : 'NULL'
+            });
+
+            if (!findBtn) {
+                console.error('[面板] 无法找到查找按钮元素！');
+                return;
+            }
+
+            // 查找引用
+            findBtn.addEventListener('click', async () => {
+                console.log('[面板] !!! 按钮被点击了 !!!');
+            const uuid = assetUuidInput.value.trim();
+            console.log('[面板] 点击查找按钮，输入的 UUID:', uuid);
+            if (!uuid) {
+                alert('请输入资源 UUID');
+                return;
+            }
+
+            findBtn.disabled = true;
+            findBtn.textContent = '查找中...';
+            
+            // 显示提示信息
+            resultsContainer.style.display = 'block';
+            resultsDiv.innerHTML = '<p style="color: #4fc3f7;">正在搜索，请查看控制台输出...</p>';
+            
+            try {
+                console.log('[面板] 开始查找资源:', uuid);
+                console.log('[面板] Editor 对象:', typeof Editor);
+                console.log('[面板] Editor.Message:', typeof Editor.Message);
+                
+                // 尝试不同的消息发送方式
+                console.log('[面板] 尝试发送消息...');
+                const result = await Editor.Message.send('asset-reference-finder', 'find-asset-references', uuid);
+                console.log('[面板] 消息发送结果:', result);
+                
+                resultsDiv.innerHTML = '<p style="color: #81c784;">✓ 查找完成！请查看控制台输出的详细结果。</p>';
+            } catch (error) {
+                console.error('[面板] 查找失败:', error);
+                console.error('[面板] 错误堆栈:', error.stack);
+                resultsDiv.innerHTML = '<p style="color: #f44336;">✗ 查找失败: ' + error.message + '</p>';
+                alert('查找失败: ' + error.message);
+            } finally {
+                findBtn.disabled = false;
+                findBtn.textContent = '查找引用';
+            }
+        });
+
+        // 清空结果
+        clearBtn.addEventListener('click', () => {
+            resultsDiv.innerHTML = '';
+            resultsContainer.style.display = 'none';
+            assetUuidInput.value = '';
+        });
+
+        // 查找已选资源
+        findSelectedBtn.addEventListener('click', async () => {
+            try {
+                console.log('[面板] 开始获取选中的资源...');
+                const selection = await Editor.Selection.getSelected('asset');
+                console.log('[面板] 获取到的选择:', selection);
+                
+                if (!selection || selection.length === 0) {
+                    alert('请先在资产管理器中选择一个资源');
+                    return;
+                }
+
+                const uuid = selection[0];
+                assetUuidInput.value = uuid;
+                console.log('[面板] 选中的UUID:', uuid);
+                
+                findBtn.disabled = true;
+                findBtn.textContent = '查找中...';
+                
+                resultsContainer.style.display = 'block';
+                resultsDiv.innerHTML = '<p style="color: #4fc3f7;">正在搜索，请查看控制台输出...</p>';
+                
+                console.log('[面板] 发送查找消息...');
+                const result = await Editor.Message.send('asset-reference-finder', 'find-asset-references', uuid);
+                console.log('[面板] 消息发送结果:', result);
+                
+                resultsDiv.innerHTML = '<p style="color: #81c784;">✓ 查找完成！请查看控制台输出的详细结果。</p>';
+            } catch (error) {
+                console.error('[面板] 查找失败:', error);
+                console.error('[面板] 错误堆栈:', error.stack);
+                resultsDiv.innerHTML = '<p style="color: #f44336;">✗ 查找失败: ' + error.message + '</p>';
+                alert('查找失败: ' + error.message);
+            } finally {
+                findBtn.disabled = false;
+                findBtn.textContent = '查找引用';
+            }
+            });
+            
+            console.log('[面板] 所有事件监听器已绑定完成');
+        }
+        
+        // 检查DOM是否已经加载完成
+        if (document.readyState === 'loading') {
+            console.log('[面板] DOM正在加载，等待DOMContentLoaded事件...');
+            document.addEventListener('DOMContentLoaded', initPanel);
+        } else {
+            console.log('[面板] DOM已经加载完成，立即初始化');
+            initPanel();
+        }
+        
+        console.log('[面板] JavaScript 加载完成，readyState:', document.readyState);
+    </script>
+</body>
+</html>
